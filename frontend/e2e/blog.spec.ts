@@ -15,6 +15,7 @@ test("el índice lista los posts y es indexable", async ({ page }) => {
     "/blog/como-elegir-profesor-particular-talavera",
     "/blog/conseguir-alumnos-clases-particulares-talavera",
     "/blog/precio-clases-particulares-talavera",
+    "/blog/primera-clase-particular-alumno-nuevo",
     "/blog/que-hacer-tras-suspender-primera-evaluacion",
   ])
   await expect(page.getByText("Cómo elegir profesor particular en Talavera de la Reina sin perder dinero ni tiempo")).toBeVisible()
@@ -73,6 +74,7 @@ test("cada post tiene entre 1.200 y 1.800 palabras", async ({ page }) => {
   const slugs = [
     "como-elegir-profesor-particular-talavera",
     "precio-clases-particulares-talavera",
+    "primera-clase-particular-alumno-nuevo",
   ]
 
   for (const slug of slugs) {
