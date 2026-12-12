@@ -1,12 +1,20 @@
 "use client"
 
 import React, { createContext, useContext, useState, useCallback, useEffect } from "react"
-import { getToken, setToken, clearToken, getMe } from "@/lib/api"
+import { getToken, setToken, clearToken, getMe, ApiError } from "@/lib/api"
 import {
   captureIfConsented,
   identifyIfConsented,
   resetAnalyticsIdentity,
 } from "@/lib/analytics"
+
+// Esperas entre reintentos al restaurar la sesión si falla la conexión o el servidor.
+const ESPERAS_REINTENTO_MS = [1000, 3000]
+
+// Solo el servidor puede decir que la sesión no vale. Un corte de red o un error 500 no.
+function sesionRechazada(err: unknown): boolean {
+  return err instanceof ApiError && [401, 403, 404].includes(err.status)
+}
 
 export type UserRole = "cliente" | "profesional" | null
 const ROLE_KEY = "serviclick_role"
@@ -118,14 +126,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setIsLoading(false)
       return
     }
-    fetchAndSetUser()
-      .then(identifyUser)
-      .catch((err) => {
-        console.error("No se pudo restaurar la sesión:", err)
-        clearToken()
-        setUser(null)
-      })
-      .finally(() => setIsLoading(false))
+    const restaurar = async () => {
+      for (let intento = 0; ; intento++) {
+        try {
+          identifyUser(await fetchAndSetUser())
+          return
+        } catch (err) {
+          const agotoTiempo = err instanceof ApiError && err.status === 408
+          const espera = ESPERAS_REINTENTO_MS[intento]
+          if (!sesionRechazada(err) && !agotoTiempo && espera !== undefined) {
+            await new Promise((resolve) => setTimeout(resolve, espera))
+            continue
+          }
+          console.error("No se pudo restaurar la sesión:", err)
+          // Si no es un rechazo, el token se conserva: al recargar se vuelve a intentar.
+          // Si mientras tanto se ha iniciado otra sesión, no se toca.
+          if (sesionRechazada(err) && getToken() === existingToken) {
+            clearToken()
+            setUser(null)
+          }
+          return
+        }
+      }
+    }
+    restaurar().finally(() => setIsLoading(false))
   }, [fetchAndSetUser])
 
   const loginWithToken = useCallback(async (token: string) => {
