@@ -79,6 +79,8 @@ Lo que sí puede decirse en general con la LOMLOE:
 
 Pide al centro las fechas y los criterios por escrito, o consúltalos en la programación de cada asignatura. Así evitas sorpresas en enero.
 
+Si ya sabes que habrá examen, sigue con [cómo preparar la recuperación de la primera evaluación](/blog/preparar-recuperacion-primera-evaluacion): qué estudiar primero y un calendario de tres semanas.
+
 ## Un plan de estudio para Navidad sin agobiar
 
 Las vacaciones son una oportunidad, pero también un descanso necesario. El error habitual es querer recuperar todo el trimestre en las vacaciones.

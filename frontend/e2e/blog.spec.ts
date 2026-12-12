@@ -14,7 +14,9 @@ test("el índice lista los posts y es indexable", async ({ page }) => {
   expect(hrefs).toEqual([
     "/blog/como-elegir-profesor-particular-talavera",
     "/blog/conseguir-alumnos-clases-particulares-talavera",
+    "/blog/plan-estudio-vacaciones-navidad",
     "/blog/precio-clases-particulares-talavera",
+    "/blog/preparar-recuperacion-primera-evaluacion",
     "/blog/primera-clase-particular-alumno-nuevo",
     "/blog/que-hacer-tras-suspender-primera-evaluacion",
   ])

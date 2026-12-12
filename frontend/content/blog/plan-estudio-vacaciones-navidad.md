@@ -12,7 +12,7 @@ Las vacaciones de Navidad son las más largas del curso después del verano, y c
 
 Esta guía es para familias con hijos en Primaria, ESO o Bachillerato. Te proponemos un calendario día a día para estas vacaciones, cuánto tiempo tiene sentido estudiar según la edad y qué repasar para que las horas sirvan.
 
-Si tu hijo ha suspendido alguna asignatura en la primera evaluación, empieza por nuestra guía [qué hacer tras suspender la primera evaluación](/blog/que-hacer-tras-suspender-primera-evaluacion): explica cómo hablarlo en casa y qué preguntar en la tutoría. Este plan es el paso siguiente.
+Si tu hijo ha suspendido alguna asignatura en la primera evaluación, empieza por nuestra guía [qué hacer tras suspender la primera evaluación](/blog/que-hacer-tras-suspender-primera-evaluacion): explica cómo hablarlo en casa y qué preguntar en la tutoría. Este plan es el paso siguiente. Y si en enero tiene examen, aquí tienes [cómo preparar la recuperación](/blog/preparar-recuperacion-primera-evaluacion).
 
 ## Las fechas: cuántos días hay de verdad
 
