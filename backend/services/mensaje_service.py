@@ -1,3 +1,4 @@
+import html
 from uuid import UUID
 from fastapi import HTTPException
 from repositories.mensaje_repository import MensajeRepository
@@ -10,6 +11,8 @@ from utils.paginacion import paginar
 import logging
 
 logger = logging.getLogger(__name__)
+
+MINUTOS_ENTRE_CORREOS = 15
 class MensajeService:
     def __init__(self):
         self.mensaje_repository = MensajeRepository()
@@ -53,6 +56,9 @@ class MensajeService:
         if solicitud.estado not in ("negociando", "pendiente", "aceptada"):
             raise HTTPException(status_code=400, detail="No puedes hablar con una solicitud cancelada, rechazada o bloqueada")
 
+        # Antes de guardar: después, este mismo mensaje contaría como aviso.
+        avisar_por_email = not self._ya_avisado(solicitud_id, remitente_id)
+
         mensaje = self.mensaje_repository.crear(solicitud_id, remitente_id, contenido)
         
         self.solicitud_repository.actualizar_ultima_actividad(solicitud_id)
@@ -67,17 +73,28 @@ class MensajeService:
         except Exception as e:
             logger.error(f"Fallo enviando push a {otro_usuario_id}: {e}", exc_info=True)
         
-        self.notificacion_email_service.enviar(
-            usuario_id=otro_usuario_id,
-            asunto="Nuevo mensaje en Habilo",
-            cuerpo_html=f"""
-                <p>Tienes un nuevo mensaje en Habilo:</p>
-                <p><em>{contenido[:200]}</em></p>
-                <p><a href="{Config.FRONTEND_URL}/chats?solicitud={solicitud_id}">Ver conversación</a></p>
-            """,
-        )
-        
+        if avisar_por_email:
+            self.notificacion_email_service.enviar(
+                usuario_id=otro_usuario_id,
+                asunto="Nuevo mensaje en Habilo",
+                cuerpo_html=f"""
+                    <p>Tienes un nuevo mensaje en Habilo:</p>
+                    <p><em>{html.escape(contenido[:200])}</em></p>
+                    <p><a href="{Config.FRONTEND_URL}/chats?solicitud={solicitud_id}">Ver conversación</a></p>
+                """,
+            )
+
         return mensaje
+
+    def _ya_avisado(self, solicitud_id: UUID, remitente_id: UUID) -> bool:
+        """True si el otro ya tiene un mensaje reciente sin leer: ya recibió el correo."""
+        try:
+            return self.mensaje_repository.hay_aviso_reciente(
+                solicitud_id, remitente_id, MINUTOS_ENTRE_CORREOS)
+        except Exception:
+            # Ante la duda, mejor un correo de más que un mensaje sin aviso.
+            logger.warning("No se pudo mirar el último aviso de la solicitud %s", solicitud_id, exc_info=True)
+            return False
 
     def historial(self, solicitud_id:UUID, usuario_id:UUID, limit: int = 20, offset: int = 0):
         self._verificar_acceso(solicitud_id, usuario_id)

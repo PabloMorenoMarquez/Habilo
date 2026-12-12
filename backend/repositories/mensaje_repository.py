@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from models.mensaje import Mensaje
 from database.session import SessionLocal
@@ -55,6 +56,20 @@ class MensajeRepository:
                 if str(m.remitente_id) != str(usuario_id) and not m.leido:
                     entry["no_leidos"] += 1
             return resumen
+        finally:
+            session.close()
+
+    def hay_aviso_reciente(self, solicitud_id: UUID, remitente_id: UUID, minutos: int) -> bool:
+        """¿Hay un mensaje de este remitente, sin leer, de los últimos `minutos`?"""
+        session = SessionLocal()
+        try:
+            stmt = select(Mensaje.id).where(
+                Mensaje.solicitud_id == solicitud_id,
+                Mensaje.remitente_id == remitente_id,
+                Mensaje.leido.isnot(True),
+                Mensaje.fecha >= datetime.now(timezone.utc) - timedelta(minutes=minutos),
+            ).limit(1)
+            return session.scalar(stmt) is not None
         finally:
             session.close()
 
