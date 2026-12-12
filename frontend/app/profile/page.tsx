@@ -66,7 +66,8 @@ export default function ProfilePage() {
       setPushDenegado(true)
     }
     navigator.serviceWorker.ready.then((registration) => {
-      registration.pushManager.getSubscription().then((sub) => {
+      // En iOS el push web solo existe con la app instalada: sin instalar, pushManager es undefined.
+      registration.pushManager?.getSubscription().then((sub) => {
         setPushActivado(!!sub)
       })
     })
