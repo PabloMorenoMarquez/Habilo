@@ -40,8 +40,17 @@ export default function SelectRolePage() {
     if (isLoading) return
     if (!isAuthenticated) {
       router.replace("/login")
-    } else if (role) {
-      router.replace(role === "cliente" ? "/home" : "/dashboard")
+    } else if (role === "cliente") {
+      router.replace("/home")
+    } else if (role === "profesional") {
+      // El modo se guarda en el navegador y no garantiza que exista el perfil: sin él
+      // no se puede publicar, así que se comprueba antes de mandar al panel.
+      getMiPerfilProveedor()
+        .then(() => router.replace("/dashboard"))
+        .catch((err) => {
+          if (err instanceof ApiError && err.status === 404) setShowProviderForm(true)
+          else setFormError("No se pudo comprobar tu perfil de proveedor. Inténtalo de nuevo.")
+        })
     }
   }, [isAuthenticated, isLoading, role, router])
 

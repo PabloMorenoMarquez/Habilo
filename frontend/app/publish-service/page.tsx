@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation"
 import { crearServicio, getCategorias, ApiError, type Categoria } from "@/lib/api"
 import { getBrowserLocation } from "@/lib/geocode"
 import { formatCategoryName } from "@/lib/category"
+import { useAuth } from "@/context/auth-context"
 
 export default function PublishServicePage() {
   const router = useRouter()
+  const { selectRole } = useAuth()
 
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [categoriaId, setCategoriaId] = useState("")
@@ -70,6 +72,7 @@ export default function PublishServicePage() {
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
         // El backend indica que el usuario no tiene perfil de proveedor todavía
+        selectRole("profesional")
         router.push("/select-role")
         return
       }

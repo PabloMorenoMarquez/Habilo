@@ -108,11 +108,15 @@ export default function DashboardPage() {
     online: false,
   })
 
+  const [sinPerfil, setSinPerfil] = useState(false)
+
   useEffect(() => {
     if (isLoading) return
     if (!isAuthenticated) router.replace("/login")
     else if (role === "cliente") router.replace("/home")
-  }, [isAuthenticated, isLoading, role, router])
+    // Se llega sin perfil al cambiar a «Modo Profesional» desde el menú.
+    else if (sinPerfil) router.replace("/select-role")
+  }, [isAuthenticated, isLoading, role, sinPerfil, router])
 
   useEffect(() => {
     getCategorias()
@@ -126,7 +130,9 @@ export default function DashboardPage() {
       .then((p) => {
         setPerfilProveedor(p)
       })
-      .catch(() => {})
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 404) setSinPerfil(true)
+      })
 
     getMisResenas()
       .then(setMisResenas)
