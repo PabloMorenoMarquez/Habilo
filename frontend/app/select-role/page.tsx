@@ -215,8 +215,9 @@ export default function SelectRolePage() {
                 </Label>
               </div>
               <p id="perfil-publico-ayuda" className="mt-2 pl-7 text-xs text-muted-foreground">
-                Si no la marcas, apareces como «Profesional de Habilo», sin nombre ni ciudad.
-                Puedes cambiarlo cuando quieras desde tu panel.
+                Si no la marcas, apareces como «Profesional de Habilo», sin nombre ni ciudad, y tu
+                anuncio no saldrá cuando una familia busque por ubicación, salvo si das clases
+                online. Puedes cambiarlo cuando quieras desde tu panel.
               </p>
             </div>
 

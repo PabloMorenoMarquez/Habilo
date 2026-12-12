@@ -139,6 +139,7 @@ export default function PerfilPublicoForm({ perfil, onGuardado }: PerfilPublicoF
         <div className="flex items-start gap-3">
           <Checkbox
             id="perfil-publico"
+            aria-describedby="perfil-publico-ayuda"
             checked={perfilPublico}
             onCheckedChange={(valor) => {
               setPerfilPublico(valor === true)
@@ -149,6 +150,10 @@ export default function PerfilPublicoForm({ perfil, onGuardado }: PerfilPublicoF
             Acepto publicar mi nombre, foto, ciudad y precio en mi perfil público.
           </Label>
         </div>
+        <p id="perfil-publico-ayuda" className="pl-7 text-xs text-muted-foreground">
+          Si no la marcas, tu anuncio no saldrá cuando una familia busque por ubicación, salvo si
+          das clases online.
+        </p>
 
         <div className="flex items-start gap-3">
           <Checkbox
