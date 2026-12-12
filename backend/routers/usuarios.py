@@ -46,7 +46,7 @@ async def borrar_mi_cuenta(request: Request, current_user=Depends(get_current_us
 async def signed_url_foto_perfil(request: Request, current_user=Depends(get_current_user)):
     usuario_id = current_user["user_id"]
     path = f"avatares/{usuario_id}/foto"
-    return await generar_signed_upload_url(Config.STORAGE_BUCKET_SERVICIOS, path)
+    return await generar_signed_upload_url(Config.STORAGE_BUCKET_SERVICIOS, path, sobrescribir=True)
 
 @router.post("/bloquear")
 @limiter.limit("10/minute")

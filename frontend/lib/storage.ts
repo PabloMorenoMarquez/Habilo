@@ -38,5 +38,6 @@ export async function subirAvatarUsuario(path: string, token: string, file: File
   const ok = await subirArchivo("servicios", path, token, file)
   if (!ok) return null
   const { data } = supabase.storage.from("servicios").getPublicUrl(path)
-  return data.publicUrl
+  // La ruta es siempre la misma: sin la versión, el navegador seguiría enseñando la foto anterior.
+  return `${data.publicUrl}?v=${Date.now()}`
 }

@@ -1,3 +1,4 @@
+from storage3.types import CreateSignedUploadUrlOptions
 from supabase import create_client, ClientOptions
 from config import Config
 from fastapi import HTTPException
@@ -25,11 +26,15 @@ def get_supabase():
     return _client
 
 @_retry_storage
-async def generar_signed_upload_url(bucket: str, path: str, expires_in: int = 300) -> dict:
-    """Genera una URL firmada para subida directa desde el frontend."""
+async def generar_signed_upload_url(bucket: str, path: str, expires_in: int = 300, sobrescribir: bool = False) -> dict:
+    """Genera una URL firmada para subida directa desde el frontend.
+
+    Con una ruta fija hay que pasar `sobrescribir=True`: si el archivo ya existe,
+    Supabase rechaza la firma y el usuario no puede cambiarlo."""
+    opciones = CreateSignedUploadUrlOptions(upsert="true") if sobrescribir else None
     client = get_supabase()
     result = await run_in_threadpool(
-        client.storage.from_(bucket).create_signed_upload_url, path
+        client.storage.from_(bucket).create_signed_upload_url, path, opciones
     )
     return {
         "signed_url": result["signed_url"],
