@@ -9,31 +9,12 @@ import { Button } from '@/components/ui/button'
 import { PublicProfileContact } from '@/components/public-profile-contact'
 import { fetchPublicResponse } from '@/lib/server-api'
 import { formatCategoryName } from '@/lib/category'
-import { fraseRevisionResenas } from '@/lib/resenas'
-import type { PerfilPublicoCompleto, ResenaPublica, ServicioResumen } from '@/lib/api'
+import { detallesResenaAlumno, fraseRevisionResenas } from '@/lib/resenas'
+import type { PerfilPublicoCompleto, ServicioResumen } from '@/lib/api'
 import { formatearHorario } from '@/lib/horario'
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://habilo.es').replace(/\/+$/, '')
 
-
-// Reseñas de alumnos por enlace: quién la escribe y desde cuándo da clase con el profesor.
-const RELACION_LABELS: Record<string, string> = {
-  alumno: 'alumno/a',
-  padre_madre: 'madre/padre de alumno',
-}
-
-const ANTIGUEDAD_LABELS: Record<string, string> = {
-  menos_3_meses: 'menos de 3 meses',
-  '3_12_meses': 'de 3 a 12 meses',
-  mas_1_ano: 'más de 1 año',
-}
-
-function detallesResenaAlumno(resena: ResenaPublica): string[] {
-  return [
-    resena.relacion ? RELACION_LABELS[resena.relacion] : undefined,
-    resena.antiguedad ? ANTIGUEDAD_LABELS[resena.antiguedad] : undefined,
-  ].filter((detalle): detalle is string => Boolean(detalle))
-}
 
 // «Nombre de pila» = primera palabra del nombre público.
 function nombreDePila(nombrePublico: string): string {

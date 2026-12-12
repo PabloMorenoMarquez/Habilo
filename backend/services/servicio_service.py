@@ -17,12 +17,12 @@ class ServicioService:
 
     def crear(self, proveedor_id:UUID, categoria_id:UUID, titulo:str, descripcion:str,
               precio:Decimal, tipo_precio:str, latitud:float=None, longitud:float=None,
-              ciudad:str=None, zona:str=None, materias:list[str]=[], niveles:list[str]=[]):
+              ciudad:str=None, zona:str=None, materias:list[str]=[], niveles:list[str]=[], online:bool=False):
         es_primer_servicio = self.servicio_repository.contar_por_proveedor(proveedor_id) == 0
 
         servicio = self.servicio_repository.crear(
             proveedor_id, categoria_id, titulo, descripcion, precio, tipo_precio, latitud, longitud,
-            ciudad=ciudad, zona=zona, materias=materias, niveles=niveles,
+            ciudad=ciudad, zona=zona, materias=materias, niveles=niveles, online=online,
         )
 
         if es_primer_servicio:
@@ -55,7 +55,7 @@ class ServicioService:
             return False
         return self.servicio_repository.eliminar(servicio_id)
 
-    def buscar(self, lat:float, lng:float, radio_km:float, categoria_id:UUID=None, texto:str=None, ciudad:str=None, usuario_id:UUID=None, limit: int = 20, offset: int = 0):
+    def buscar(self, lat:float, lng:float, radio_km:float, categoria_id:UUID=None, texto:str=None, ciudad:str=None, usuario_id:UUID=None, limit: int = 20, offset: int = 0, online:bool=False):
         servicios = self.servicio_repository.buscar_por_proximidad(
             lat=lat,
             lng=lng,
@@ -63,6 +63,7 @@ class ServicioService:
             categoria_id=categoria_id,
             texto=texto,
             ciudad=ciudad,
+            online=online,
             usuario_id=usuario_id,
             limit=limit,
             offset=offset,

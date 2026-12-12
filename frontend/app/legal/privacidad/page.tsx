@@ -20,7 +20,7 @@ export default function PrivacyPage() {
           <li>Teléfono y ciudad, si decides completarlos en tu perfil.</li>
           <li>Si te registras como Profesional: descripción de tu actividad, años de experiencia, radio de acción, horario de disponibilidad y el documento acreditativo que subas para la verificación cuando esta funcionalidad esté activa.</li>
           <li>El contenido de los mensajes que envías a través del chat.</li>
-          <li>Si contactas con un profesional sin crear cuenta: nombre, WhatsApp o email, mensaje, página de origen, parámetros UTM y código de referido.</li>
+          <li>Si contactas con un profesional sin crear cuenta: nombre, WhatsApp o email, mensaje, página de origen, parámetros UTM, código de referido y, si lo indicas, cómo nos has conocido.</li>
           <li>Si activas tu perfil público como Profesional: nombre, foto, ciudad, zona, materias, niveles, precio y tu consentimiento expreso para publicarlos. El consentimiento para usar tu imagen o voz en redes sociales es separado y opcional.</li>
           <li>Valoraciones, comentarios y reportes que redactes sobre otros usuarios.</li>
         </ul>

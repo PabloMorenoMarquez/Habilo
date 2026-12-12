@@ -105,6 +105,15 @@ class ProveedorService:
             "resenas": resenas,
         }
 
+    def listar_mis_resenas(self, usuario_id: UUID) -> list[dict] | None:
+        """Las opiniones publicadas del profesor, para su panel. None si no tiene perfil.
+
+        No depende de perfil_publico: un perfil privado también ve las suyas."""
+        perfil = self.proveedor_repository.get_by_usuario_id(usuario_id)
+        if not perfil:
+            return None
+        return self._listar_resenas_publicas(perfil)
+
     def listar_para_sitemap(self) -> list[dict]:
         return self.proveedor_repository.listar_para_sitemap()
 

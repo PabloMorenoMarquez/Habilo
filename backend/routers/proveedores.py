@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Depends, Request
 from uuid import UUID
 from utils.auth_middleware import get_current_user
-from schemas.proveedor_schema import CrearPerfilProveedor, ConfirmarDocumento, PerfilProveedorOut, ActualizarPerfilProveedor, PerfilProveedorPublicoOut
+from schemas.proveedor_schema import CrearPerfilProveedor, ConfirmarDocumento, PerfilProveedorOut, ActualizarPerfilProveedor, PerfilProveedorPublicoOut, ResenaPublicaOut
 from services.proveedor_service import ProveedorService
 from utils.storage import generar_signed_upload_url
 from config import Config
@@ -63,6 +63,14 @@ async def obtener_mi_codigo_resenas(current_user=Depends(get_current_user)):
     if not codigo:
         raise HTTPException(status_code=404, detail="No tienes perfil de proveedor")
     return {"codigo": codigo}
+
+
+@router.get("/me/resenas", response_model=list[ResenaPublicaOut])
+async def obtener_mis_resenas(current_user=Depends(get_current_user)):
+    resenas = ProveedorService().listar_mis_resenas(current_user["user_id"])
+    if resenas is None:
+        raise HTTPException(status_code=404, detail="No tienes perfil de proveedor")
+    return resenas
 
 
 @router.get("/documento")

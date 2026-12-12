@@ -16,7 +16,7 @@ def test_buscar_sin_coordenadas_pasa_none_al_repositorio():
     svc.buscar(None, None, 50, ciudad="Talavera de la Reina")
     svc.servicio_repository.buscar_por_proximidad.assert_called_once_with(
         lat=None, lng=None, radio_km=50, categoria_id=None, texto=None,
-        ciudad="Talavera de la Reina", usuario_id=None, limit=20, offset=0
+        ciudad="Talavera de la Reina", online=False, usuario_id=None, limit=20, offset=0
     )
 
 
@@ -159,7 +159,9 @@ def test_busqueda_pone_primero_los_destacados_vigentes():
 
 
 def test_busqueda_por_proximidad_tambien_pone_primero_los_destacados():
+    """Primero la zona (los online de fuera van detrás); dentro, destacados y luego distancia."""
     orden = _orden_de_busqueda(39.96, -4.83)
-    primero, resto = orden.split(",", 1)
-    assert "perfiles_proveedor.destacado_hasta >" in primero
-    assert "ST_Distance" in resto
+    zona = orden.index("ST_DWithin")
+    destacado = orden.index("perfiles_proveedor.destacado_hasta >")
+    distancia = orden.index("ST_Distance")
+    assert zona < destacado < distancia

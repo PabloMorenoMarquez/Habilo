@@ -22,7 +22,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { MapPin, Calendar, Star, Edit, Mail, Briefcase, UserCheck, Loader, Phone } from "lucide-react"
-import { getMiPerfilProveedor, getMisServicios, actualizarMe, ApiError, ServicioDetalle, getBloqueados, desbloquearUsuario, UsuarioBloqueado, getSignedUrlAvatar, borrarMiCuenta } from "@/lib/api"
+import { getMisResenas, getMisServicios, actualizarMe, ApiError, ServicioDetalle, getBloqueados, desbloquearUsuario, UsuarioBloqueado, getSignedUrlAvatar, borrarMiCuenta } from "@/lib/api"
+import { mediaResenas } from "@/lib/resenas"
 import { suscribirseAPush } from "@/lib/push"
 import { subirAvatarUsuario } from "@/lib/storage"
 import { captureIfConsented } from "@/lib/analytics"
@@ -37,7 +38,7 @@ export default function ProfilePage() {
   const router = useRouter()
 
   const [misServicios, setMisServicios] = useState<ServicioDetalle[]>([])
-  const [valoracion, setValoracion] = useState<{ media: number; num: number } | null>(null)
+  const [valoracion, setValoracion] = useState<{ media: number | null; num: number } | null>(null)
 
   const [editOpen, setEditOpen] = useState(false)
   const [form, setForm] = useState({ nombre: "", telefono: "", ciudad: "" })
@@ -100,8 +101,8 @@ export default function ProfilePage() {
     getMisServicios()
       .then(setMisServicios)
       .catch((err) => console.error(err))
-    getMiPerfilProveedor()
-      .then((p: any) => setValoracion({ media: parseFloat(p.valoracion_media), num: p.num_valoraciones }))
+    getMisResenas()
+      .then((resenas) => setValoracion({ media: mediaResenas(resenas), num: resenas.length }))
       .catch(() => {})
   }, [role])
 
@@ -305,7 +306,9 @@ export default function ProfilePage() {
                 {role === "profesional" && valoracion && (
                   <div className="flex flex-wrap gap-6 pt-2">
                     <div className="text-center">
-                      <p className="text-xl font-bold text-foreground">{valoracion.media.toFixed(1)}</p>
+                      <p className="text-xl font-bold text-foreground">{valoracion.media != null
+                          ? valoracion.media.toLocaleString("es-ES", { maximumFractionDigits: 1 })
+                          : "—"}</p>
                       <div className="flex items-center gap-1 justify-center">
                         <Star size={12} className="fill-amber-400 text-amber-400" />
                         <p className="text-xs text-muted-foreground">Valoración</p>

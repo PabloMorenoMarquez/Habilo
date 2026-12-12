@@ -8,7 +8,7 @@ import Image from "next/image"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Star, Clock, MapPin, MessageCircle, Share2, Heart, ArrowLeft, Loader } from "lucide-react"
+import { Star, Clock, MapPin, Video, MessageCircle, Share2, Heart, ArrowLeft, Loader } from "lucide-react"
 import Link from "next/link"
 import {
   getServicioDetalle,
@@ -431,6 +431,12 @@ export default function ServiceDetailClient({ initialServicio }: ServiceDetailCl
                       <div className="flex items-center gap-1 text-sm text-muted-foreground">
                         <MapPin size={12} />
                         <span>a {servicio.distancia_km.toFixed(1)} km</span>
+                      </div>
+                    )}
+                    {servicio.online && (
+                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                        <Video size={12} aria-hidden="true" />
+                        <span>También da clases online</span>
                       </div>
                     )}
                   </div>

@@ -180,6 +180,7 @@ export interface ServicioBackend {
   categoria_nombre: string | null
   es_favorito: boolean
   proveedor_destacado_hasta: string | null
+  online?: boolean
 }
 
 let busquedaServiciosCache: { key: string; data: ServicioBackend[]; timestamp: number } | null = null
@@ -192,6 +193,7 @@ function claveBusqueda(params: {
   categoria_id?: string
   texto?: string
   ciudad?: string
+  online?: boolean
 }) {
   // Redondeamos lat/lng a 4 decimales (~11m de precisión) para que
   // micro-variaciones del GPS no invaliden el caché sin necesidad.
@@ -202,6 +204,7 @@ function claveBusqueda(params: {
     categoria_id: params.categoria_id || null,
     texto: params.texto || null,
     ciudad: params.ciudad || null,
+    online: !!params.online,
   })
 }
 
@@ -218,6 +221,7 @@ export async function buscarServicios(params: {
   ciudad?: string
   categoria_id?: string
   texto?: string
+  online?: boolean
   limit?: number
   offset?: number
 }): Promise<Paginado<ServicioBackend>> {
@@ -249,6 +253,7 @@ export async function buscarServicios(params: {
   if (params.ciudad) query.set("ciudad", params.ciudad)
   if (params.categoria_id) query.set("categoria_id", params.categoria_id)
   if (params.texto) query.set("texto", params.texto)
+  if (params.online) query.set("online", "true")
 
   const data = await apiFetch<Paginado<ServicioBackend>>(`/servicio/?${query.toString()}`)
   if (offset === 0) {
@@ -310,6 +315,7 @@ export function crearServicio(datos: {
   tipo_precio: string
   latitud?: number
   longitud?: number
+  online?: boolean
 }) {
   return apiFetch<ServicioDetalle>("/servicio/", {
     method: "POST",
@@ -333,6 +339,7 @@ export function actualizarServicio(
     imagen_url: string
     latitud: number
     longitud: number
+    online: boolean
   }>
 ) {
   return apiFetch<ServicioDetalle>(`/servicio/${id}`, {
@@ -704,6 +711,7 @@ export interface CrearLeadInput {
   utm_content?: string
   utm_term?: string
   pagina_origen?: string
+  como_conocio?: "redes" | "google" | "wallapop" | "colegio" | "profesor" | "otro"
 }
 
 export function crearLead(datos: CrearLeadInput) {
@@ -741,6 +749,11 @@ export function crearResenaAlumno(codigo: string, datos: CrearResenaAlumnoInput)
 // Enlace del profesor para pedir opiniones (habilo.es/opina/{codigo}).
 export function getMiCodigoResenas() {
   return apiFetch<{ codigo: string }>("/proveedor/me/codigo-resenas")
+}
+
+// Opiniones ya publicadas del profesor con sesión iniciada, para su panel.
+export function getMisResenas() {
+  return apiFetch<ResenaPublica[]>("/proveedor/me/resenas")
 }
 
 export interface ResenaPublica {

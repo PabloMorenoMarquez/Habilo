@@ -27,6 +27,7 @@ class Servicio(base):
     zona = Column(Text, nullable=True)
     materias = Column(ARRAY(Text), nullable=False, default=list, server_default=text("'{}'::text[]"))
     niveles = Column(ARRAY(Text), nullable=False, default=list, server_default=text("'{}'::text[]"))
+    online = Column(Boolean, nullable=False, default=False, server_default=text("false"))
     
     @property
     def latitud(self):

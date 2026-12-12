@@ -79,3 +79,36 @@ def test_cuerpo_whatsapp_usa_enlace_wa_me_con_prefijo_34():
 
     assert 'href="https://wa.me/34600111222"' in cuerpo
     assert "https://wa.me/600111222" not in cuerpo
+
+
+def test_como_conocio_es_opcional_y_se_guarda():
+    from schemas.lead_schema import CrearLead
+
+    svc = _make_service()
+    svc.servicio_repository.get_by_id.return_value = MagicMock(activo=True, titulo="Clases")
+    base = dict(servicio_id=uuid4(), nombre="Ana", contacto="+34600111222", canal_contacto="whatsapp",
+                mensaje="Necesito un profesor de matemáticas", consentimiento=True)
+
+    assert CrearLead(**base).como_conocio is None
+    svc.crear(CrearLead(**base, como_conocio="redes"))
+
+    assert svc.lead_repository.crear.call_args.args[0]["como_conocio"] == "redes"
+
+
+def test_como_conocio_rechaza_valores_fuera_de_la_lista():
+    from pydantic import ValidationError
+    from schemas.lead_schema import CrearLead
+
+    with pytest.raises(ValidationError):
+        CrearLead(servicio_id=uuid4(), nombre="Ana", contacto="+34600111222", canal_contacto="whatsapp",
+                  mensaje="Necesito un profesor de matemáticas", consentimiento=True, como_conocio="<b>x</b>")
+
+
+def test_como_conocio_no_va_en_el_correo_al_profesor():
+    """Es un dato de Habilo, no del profesor."""
+    from schemas.lead_schema import CrearLead
+
+    cuerpo = _make_service()._cuerpo_html(CrearLead(
+        servicio_id=uuid4(), nombre="Ana", contacto="+34600111222", canal_contacto="whatsapp",
+        mensaje="Necesito un profesor de matemáticas", consentimiento=True, como_conocio="wallapop"))
+    assert "wallapop" not in cuerpo

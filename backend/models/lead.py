@@ -25,5 +25,6 @@ class Lead(base):
     utm_content = Column(Text, nullable=True)
     utm_term = Column(Text, nullable=True)
     pagina_origen = Column(Text, nullable=True)
+    como_conocio = Column(Text, nullable=True)
     estado = Column(Text, nullable=False, default="nuevo", server_default=text("'nuevo'"))
     fecha_creacion = Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))

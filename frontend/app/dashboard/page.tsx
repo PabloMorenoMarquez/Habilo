@@ -36,13 +36,18 @@ import {
   confirmarImagenServicio,
   ServicioDetalle,
   ApiError,
+  getMisResenas,
   type MiPerfilProveedor,
+  type ResenaPublica,
 } from "@/lib/api"
 import { subirImagenServicio } from "@/lib/storage"
 import { geocodeCiudad, getBrowserLocation } from "@/lib/geocode"
 import GaleriaImagenes from "@/components/galeria-imagenes"
 import HorarioDisponibilidad from "@/components/horario-disponibilidad"
 import PerfilPublicoForm from "@/components/perfil-publico-form"
+import { Switch } from "@/components/ui/switch"
+import { mediaResenas } from "@/lib/resenas"
+import MisResenasCard from "@/components/mis-resenas-card"
 import PedirResenasCard from "@/components/pedir-resenas-card"
 import { useFeatureFlags } from "@/context/feature-flags-context"
 import { OnboardingModal } from "@/components/onboarding-modal"
@@ -62,7 +67,8 @@ export default function DashboardPage() {
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [misServicios, setMisServicios] = useState<ServicioDetalle[]>([])
   const [cargandoServicios, setCargandoServicios] = useState(true)
-  const [valoracionMedia, setValoracionMedia] = useState<number | null>(null)
+  // null: cargando o no se pudieron cargar
+  const [misResenas, setMisResenas] = useState<ResenaPublica[] | null>(null)
   const [mensajesNoLeidos, setMensajesNoLeidos] = useState<number | null>(null)
   const [perfilProveedor, setPerfilProveedor] = useState<MiPerfilProveedor | null>(null)
   //const [verificandoIdentidad, setVerificandoIdentidad] = useState(false)
@@ -77,7 +83,7 @@ export default function DashboardPage() {
 
 
   const [editingService, setEditingService] = useState<ServicioDetalle | null>(null)
-  const [editForm, setEditForm] = useState({ title: "", categoriaId: "", description: "", price: "", priceType: "hora" })
+  const [editForm, setEditForm] = useState({ title: "", categoriaId: "", description: "", price: "", priceType: "hora", online: false })
   // (editImageFile/editImagePreview eliminados: la edición usa ahora la galería de imágenes)
   const [guardandoEdicion, setGuardandoEdicion] = useState(false)
   const [editError, setEditError] = useState<string | null>(null)
@@ -99,6 +105,7 @@ export default function DashboardPage() {
     price: "",
     priceType: "hora",
     location: "",
+    online: false,
   })
 
   useEffect(() => {
@@ -117,10 +124,13 @@ export default function DashboardPage() {
 
     getMiPerfilProveedor()
       .then((p) => {
-        setValoracionMedia(p.valoracion_media ? parseFloat(p.valoracion_media) : null)
         setPerfilProveedor(p)
       })
       .catch(() => {})
+
+    getMisResenas()
+      .then(setMisResenas)
+      .catch((err) => console.error("No se pudieron cargar tus opiniones:", err))
 
     getConversaciones(50)
       .then((data) => setMensajesNoLeidos(data.items.reduce((acc, c) => acc + c.no_leidos, 0)))
@@ -143,9 +153,11 @@ export default function DashboardPage() {
       .finally(() => setCargandoServicios(false))
   }
 
+  const valoracionMedia = misResenas ? mediaResenas(misResenas) : null
+
   const stats = [
     { label: "Servicios activos", value: misServicios.filter((s) => s.activo).length, icon: <Eye size={20} />, color: "text-primary" },
-    { label: "Valoración media", value: valoracionMedia != null ? valoracionMedia.toFixed(1) : "—", icon: <Star size={20} />, color: "text-amber-500" },
+    { label: "Valoración media", value: valoracionMedia != null ? valoracionMedia.toLocaleString("es-ES", { maximumFractionDigits: 1 }) : "—", icon: <Star size={20} />, color: "text-amber-500" },
     { label: "Mensajes nuevos", value: mensajesNoLeidos != null ? mensajesNoLeidos : "—", icon: <MessageCircle size={20} />, color: "text-accent" },
     { label: "Ingresos este mes", value: "Próximamente", icon: <TrendingUp size={20} />, color: "text-emerald-500" },
   ]
@@ -178,7 +190,7 @@ export default function DashboardPage() {
   }
 
   const resetForm = () => {
-    setForm({ title: "", categoriaId: categorias[0]?.id || "", description: "", price: "", priceType: "hora", location: "" })
+    setForm({ title: "", categoriaId: categorias[0]?.id || "", description: "", price: "", priceType: "hora", location: "", online: false })
     setFormCoords(null)
     clearImage()
     setCreateError(null)
@@ -222,6 +234,7 @@ export default function DashboardPage() {
         tipo_precio: form.priceType,
         latitud: coords.lat,
         longitud: coords.lng,
+        online: form.online,
       })
 
       // 3. Subir las imágenes seleccionadas (si hay) a la galería, en orden de selección.
@@ -275,6 +288,7 @@ export default function DashboardPage() {
       description: servicio.descripcion || "",
       price: servicio.precio,
       priceType: servicio.tipo_precio,
+      online: !!servicio.online,
     })
     setEditError(null)
 
@@ -323,6 +337,7 @@ export default function DashboardPage() {
         descripcion: editForm.description,
         precio: parseFloat(editForm.price),
         tipo_precio: editForm.priceType,
+        online: editForm.online,
         ...(coords ? { latitud: coords.lat, longitud: coords.lng } : {}),
       })
 
@@ -514,6 +529,17 @@ export default function DashboardPage() {
                   </div>
                   <p className="text-xs text-muted-foreground">Dónde prestas este servicio</p>
                 </div>
+                <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3">
+                  <div className="space-y-0.5">
+                    <Label htmlFor="online">También doy clases online</Label>
+                    <p className="text-xs text-muted-foreground">Tu anuncio saldrá también a familias de otras zonas</p>
+                  </div>
+                  <Switch
+                    id="online"
+                    checked={form.online}
+                    onCheckedChange={(online) => setForm((f) => ({ ...f, online }))}
+                  />
+                </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="desc">Descripción</Label>
                   <Textarea
@@ -610,6 +636,17 @@ export default function DashboardPage() {
                     </Button>
                   </div>
                 </div>
+                <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3">
+                  <div className="space-y-0.5">
+                    <Label htmlFor="edit-online">También doy clases online</Label>
+                    <p className="text-xs text-muted-foreground">Tu anuncio saldrá también a familias de otras zonas</p>
+                  </div>
+                  <Switch
+                    id="edit-online"
+                    checked={editForm.online}
+                    onCheckedChange={(online) => setEditForm((f) => ({ ...f, online }))}
+                  />
+                </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="edit-desc">Descripción</Label>
                   <Textarea
@@ -686,6 +723,13 @@ export default function DashboardPage() {
               />
             </CardContent>
           </Card>
+        )}
+
+        {perfilProveedor && misResenas && (
+          <MisResenasCard
+            resenas={misResenas}
+            perfilPublicoId={perfilProveedor.perfil_publico ? perfilProveedor.id : null}
+          />
         )}
 
         {perfilProveedor && <PedirResenasCard />}

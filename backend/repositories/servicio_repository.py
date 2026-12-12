@@ -1,5 +1,5 @@
 from utils.avatar import avatar_publico
-from sqlalchemy import select, func, case, or_
+from sqlalchemy import select, func, case, or_, and_
 from geoalchemy2.functions import ST_SetSRID, ST_MakePoint
 from models.servicio import Servicio
 from models.valoracion import Valoracion
@@ -25,7 +25,7 @@ class ServicioRepository:
 
     def crear(self, proveedor_id:UUID, categoria_id:UUID, titulo:str, descripcion:str,
               precio:Decimal, tipo_precio:str, latitud:float=None, longitud:float=None,
-              ciudad:str=None, zona:str=None, materias:list[str]=[], niveles:list[str]=[]):
+              ciudad:str=None, zona:str=None, materias:list[str]=[], niveles:list[str]=[], online:bool=False):
         session = SessionLocal()
         try:
             ubicacion = None
@@ -43,6 +43,7 @@ class ServicioRepository:
                 zona=zona,
                 materias=materias,
                 niveles=niveles,
+                online=online,
             )
             session.add(servicio)
             session.commit()
@@ -167,7 +168,8 @@ class ServicioRepository:
 
     def buscar_por_proximidad(self, lat:float, lng:float, radio_km:float,
                                categoria_id:UUID=None, texto:str=None, ciudad:str=None,
-                               usuario_id:UUID = None, limit:int = 20, offset:int = 0):
+                               usuario_id:UUID = None, limit:int = 20, offset:int = 0,
+                               online:bool = False):
         from geoalchemy2.functions import ST_DWithin, ST_Distance, ST_SetSRID, ST_MakePoint
         from models.usuario import Usuario
         from models.categoria import Categoria
@@ -175,6 +177,8 @@ class ServicioRepository:
         session = SessionLocal()
         try:
             punto = None
+            # Condición «está en la zona buscada». Los online salen en cualquier zona, detrás.
+            en_zona = None
             if lat is not None and lng is not None:
                 punto = ST_SetSRID(ST_MakePoint(lng, lat), 4326)
 
@@ -191,7 +195,16 @@ class ServicioRepository:
                 Perfil_Proveedor.destacado_hasta.label("proveedor_destacado_hasta"),
             ]
             if punto is not None:
-                columnas.append((ST_Distance(Servicio.ubicacion, punto) / 1000).label("distancia_km"))
+                # Un perfil privado nunca cuenta como cercano: el radio, la
+                # distancia o su puesto en la lista permitirían triangular su
+                # ubicación aunque no se devuelva.
+                en_zona = and_(
+                    Perfil_Proveedor.perfil_publico.is_(True),
+                    Servicio.ubicacion.isnot(None),
+                    ST_DWithin(Servicio.ubicacion, punto, radio_km * 1000),
+                )
+                distancia = case((en_zona, ST_Distance(Servicio.ubicacion, punto)), else_=None)
+                columnas.append((distancia / 1000).label("distancia_km"))
 
             stmt = (
                 select(*columnas)
@@ -200,16 +213,10 @@ class ServicioRepository:
                 .outerjoin(Categoria, Servicio.categoria_id == Categoria.id)
                 .where(Servicio.activo.isnot(False))
             )
-            if punto is not None:
-                radio_m = radio_km * 1000
-                stmt = stmt.where(
-                    # Un perfil privado no participa en búsquedas por
-                    # proximidad: el radio y la distancia permitirían
-                    # triangulizar su ubicación aunque no se devuelva.
-                    Perfil_Proveedor.perfil_publico.is_(True),
-                    Servicio.ubicacion.isnot(None),
-                    ST_DWithin(Servicio.ubicacion, punto, radio_m),
-                )
+            if en_zona is not None:
+                stmt = stmt.where(or_(en_zona, Servicio.online.is_(True)))
+            if online:
+                stmt = stmt.where(Servicio.online.is_(True))
             if categoria_id:
                 stmt = stmt.where(Servicio.categoria_id == categoria_id)
             if texto:
@@ -231,7 +238,9 @@ class ServicioRepository:
                     ),
                     else_=None,
                 )
-                stmt = stmt.where(ciudad_publica.ilike(f"%{ciudad}%"))
+                en_ciudad = func.coalesce(ciudad_publica.ilike(f"%{ciudad}%"), False)
+                stmt = stmt.where(or_(en_ciudad, Servicio.online.is_(True)))
+                en_zona = en_ciudad if en_zona is None else and_(en_zona, en_ciudad)
             if usuario_id:
                 stmt = stmt.where(Usuario.id != usuario_id)
             # Recompensa por invitar a otros profesionales (15 días de «Destacado»):
@@ -240,10 +249,14 @@ class ServicioRepository:
                 (Perfil_Proveedor.destacado_hasta > func.now(), 0),
                 else_=1,
             )
+            orden = [destacado_vigente]
+            if en_zona is not None:
+                # Primero los de la zona, también por delante de un destacado de fuera.
+                orden.insert(0, case((en_zona, 0), else_=1))
             if punto is not None:
-                stmt = stmt.order_by(destacado_vigente, ST_Distance(Servicio.ubicacion, punto))
-            else:
-                stmt = stmt.order_by(destacado_vigente, Servicio.fecha_creacion.desc())
+                orden.append(distancia.asc().nulls_last())
+            orden.append(Servicio.fecha_creacion.desc())
+            stmt = stmt.order_by(*orden)
 
             stmt = stmt.limit(limit+1).offset(offset)
 
@@ -268,6 +281,7 @@ class ServicioRepository:
                     "zona": servicio.zona,
                     "materias": servicio.materias or [],
                     "niveles": servicio.niveles or [],
+                    "online": bool(servicio.online),
                     "distancia_km": row.distancia_km if punto is not None and es_publico else None,
                     "proveedor_nombre": row.proveedor_nombre if es_publico else "Profesional de Habilo",
                     "proveedor_avatar": avatar_publico(row.proveedor_avatar, row.proveedor_usuario_id) if es_publico else None,
@@ -359,6 +373,7 @@ class ServicioRepository:
                 "zona": servicio.zona,
                 "materias": servicio.materias or [],
                 "niveles": servicio.niveles or [],
+                "online": bool(servicio.online),
                 "latitud": to_shape(servicio.ubicacion).y if servicio.ubicacion is not None else None,
                 "longitud": to_shape(servicio.ubicacion).x if servicio.ubicacion is not None else None,
                 "distancia_km": None,

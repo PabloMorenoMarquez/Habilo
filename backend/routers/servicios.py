@@ -34,6 +34,7 @@ async def buscar_servicios(
     categoria_id: Optional[UUID] = Query(None),
     texto: Optional[str] = Query(None, description="Texto a buscar en el título o descripción"),
     ciudad: Optional[str] = Query(None, description="Ciudad a filtrar"),
+    online: bool = Query(False, description="Solo servicios que se dan también online"),
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     current_user=Depends(get_current_user_opcional)
@@ -49,6 +50,7 @@ async def buscar_servicios(
         categoria_id=categoria_id,
         texto=texto,
         ciudad=ciudad,
+        online=online,
         usuario_id=usuario_id,
         limit=limit,
         offset=offset,
@@ -92,6 +94,7 @@ async def crear_servicio(request: Request, servicio: CrearServicio, current_user
         zona=servicio.zona,
         materias=servicio.materias,
         niveles=servicio.niveles,
+        online=servicio.online,
     )
 
 

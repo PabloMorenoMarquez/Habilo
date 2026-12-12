@@ -3,7 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { Star, Clock, MapPin, Heart } from "lucide-react"
+import { Star, Clock, MapPin, Heart, Video } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useAuth } from "@/context/auth-context"
@@ -33,6 +33,7 @@ interface ServiceCardProps {
     }
     tags: string[]
     featured: boolean
+    online?: boolean
   }
   onFavoritoChange?: (favorito: boolean) => void
 }
@@ -135,9 +136,18 @@ export default function ServiceCard({ service, onFavoritoChange }: ServiceCardPr
                 <AvatarFallback className="text-xs">{service.professional.name.charAt(0)}</AvatarFallback>
               </Avatar>
               <span className="text-sm text-muted-foreground">{service.professional.name}</span>
-              <span className="text-muted-foreground/40">·</span>
-              <MapPin size={12} className="text-muted-foreground shrink-0" />
-              <span className="text-xs text-muted-foreground">{service.professional.location}</span>
+              {service.professional.location && (
+                <>
+                  <span className="text-muted-foreground/40">·</span>
+                  <MapPin size={12} className="text-muted-foreground shrink-0" aria-hidden="true" />
+                  <span className="text-xs text-muted-foreground">{service.professional.location}</span>
+                </>
+              )}
+              {service.online && (
+                <Badge variant="outline" className="ml-auto shrink-0 gap-1 font-normal">
+                  <Video size={12} aria-hidden="true" /> Online
+                </Badge>
+              )}
             </div>
 
             {(valoracion || service.deliveryDays) && (

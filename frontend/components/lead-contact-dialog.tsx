@@ -8,11 +8,20 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
-import { crearLead } from "@/lib/api"
+import { crearLead, type CrearLeadInput } from "@/lib/api"
 import { captureIfConsented } from "@/lib/analytics"
 import { getUtm } from "@/lib/utm"
 
 type CanalContacto = "whatsapp" | "email"
+
+const OPCIONES_CONOCIO: { valor: NonNullable<CrearLeadInput["como_conocio"]>; texto: string }[] = [
+  { valor: "redes", texto: "TikTok, Instagram o YouTube" },
+  { valor: "google", texto: "Google" },
+  { valor: "wallapop", texto: "Wallapop" },
+  { valor: "colegio", texto: "El colegio o el AMPA" },
+  { valor: "profesor", texto: "Un profesor o un conocido" },
+  { valor: "otro", texto: "Otro" },
+]
 
 interface LeadContactDialogProps {
   open: boolean
@@ -48,6 +57,7 @@ export function LeadContactDialog({
   const [contacto, setContacto] = useState("")
   const [canal, setCanal] = useState<CanalContacto>("whatsapp")
   const [mensaje, setMensaje] = useState("")
+  const [comoConocio, setComoConocio] = useState<CrearLeadInput["como_conocio"] | "">("")
   const [consentimiento, setConsentimiento] = useState(false)
   const [website, setWebsite] = useState("")
   const [errores, setErrores] = useState<Errores>({})
@@ -75,6 +85,7 @@ export function LeadContactDialog({
     setContacto("")
     setCanal("whatsapp")
     setMensaje("")
+    setComoConocio("")
     setConsentimiento(false)
     setWebsite("")
     setErrores({})
@@ -126,6 +137,7 @@ export function LeadContactDialog({
         perfil_id: perfilId,
         ...getUtm(),
         pagina_origen: window.location.href,
+        como_conocio: comoConocio || undefined,
       })
       if (intentoRef.current !== intentoId) return
       setEnviado(true)
@@ -232,6 +244,23 @@ export function LeadContactDialog({
                   {errores.mensaje}
                 </p>
               )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="lead-como-conocio">
+                ¿Cómo nos has conocido? <span className="font-normal text-muted-foreground">(opcional)</span>
+              </Label>
+              <select
+                id="lead-como-conocio"
+                value={comoConocio}
+                onChange={(event) => setComoConocio(event.target.value as CrearLeadInput["como_conocio"] | "")}
+                className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
+              >
+                <option value="">Elige una opción</option>
+                {OPCIONES_CONOCIO.map(({ valor, texto }) => (
+                  <option key={valor} value={valor}>{texto}</option>
+                ))}
+              </select>
             </div>
 
             <div className="space-y-2">

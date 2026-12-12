@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Label } from "@/components/ui/label"
-import { Search, SlidersHorizontal, X, MapPin, Navigation, Loader } from "lucide-react"
+import { Search, SlidersHorizontal, X, MapPin, Navigation, Loader, Video } from "lucide-react"
 import { buscarServicios, getCategorias, ServicioBackend, Categoria } from "@/lib/api"
 import { geocodeCiudad, getBrowserLocation } from "@/lib/geocode"
 import { usePaginacion } from "@/hooks/use-paginacion"
@@ -43,6 +43,8 @@ export default function HomeClient({
   const [search, setSearch] = useState(initialQuery)
   const [categorias, setCategorias] = useState<Categoria[]>(initialCategorias)
   const [activeCategoriaId, setActiveCategoriaId] = useState<string | null>(null)
+
+  const [soloOnline, setSoloOnline] = useState(false)
 
   const [minPrice, setMinPrice] = useState("")
   const [maxPrice, setMaxPrice] = useState("")
@@ -172,6 +174,7 @@ export default function HomeClient({
         ciudad: !coords && ciudadLabel ? ciudadLabel : undefined,
         categoria_id: activeCategoriaId || undefined,
         texto: search.trim() || undefined,
+        online: soloOnline,
         offset,
       }),
     20,
@@ -190,6 +193,7 @@ export default function HomeClient({
         coords === null &&
         search === initialQuery &&
         activeCategoriaId === null &&
+        !soloOnline &&
         !initialCiudad &&
         initialServicios.length > 0
       ) {
@@ -200,7 +204,7 @@ export default function HomeClient({
     primeraBusquedaRef.current = true
     void cargarServicios(true).finally(() => setCargandoInicial(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ubicacionInicializada, coords, activeCategoriaId, search, ciudadLabel])
+  }, [ubicacionInicializada, coords, activeCategoriaId, search, ciudadLabel, soloOnline])
 
   // El SSR no lleva token, así que las tarjetas llegan con es_favorito=false.
   // Con sesión iniciada refrescamos una sola vez en segundo plano para traer
@@ -222,18 +226,19 @@ export default function HomeClient({
 
     const query = search.trim()
     const category = categoriasRef.current.find((c) => c.id === activeCategoriaId)?.nombre ?? null
-    if (!query && !category && !ciudadLabel) return
+    if (!query && !category && !ciudadLabel && !soloOnline) return
 
     const timer = setTimeout(() => {
       captureIfConsented("search_performed", {
         query,
         city: ciudadLabel || null,
         category,
+        online: soloOnline,
       })
     }, 500)
 
     return () => clearTimeout(timer)
-  }, [search, activeCategoriaId, ciudadLabel])
+  }, [search, activeCategoriaId, ciudadLabel, soloOnline])
 
   // El precio no lo filtra el backend: se filtra aquí sobre los resultados ya traídos
   const filtered = servicios.filter((s) => {
@@ -391,6 +396,21 @@ export default function HomeClient({
             </button>
           ))}
 
+          <Button
+            type="button"
+            variant={soloOnline ? "default" : "outline"}
+            size="sm"
+            className="shrink-0 gap-2"
+            aria-pressed={soloOnline}
+            onClick={() => {
+              busquedaUsuarioRef.current = true
+              setSoloOnline((previo) => !previo)
+            }}
+          >
+            <Video size={15} aria-hidden="true" />
+            Online
+          </Button>
+
           <Popover open={priceOpen} onOpenChange={(o) => { setPriceOpen(o); if (o) setTimeout(() => minRef.current?.focus(), 50) }}>
             <PopoverTrigger asChild>
               <Button
@@ -524,6 +544,7 @@ export default function HomeClient({
                 busquedaUsuarioRef.current = true
                 setSearch("")
                 setActiveCategoriaId(null)
+                setSoloOnline(false)
                 clearPriceFilters()
               }}
             >

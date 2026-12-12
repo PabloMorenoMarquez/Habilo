@@ -23,6 +23,7 @@ class CrearLead(BaseModel):
     utm_content: Optional[str] = Field(default=None, max_length=100)
     utm_term: Optional[str] = Field(default=None, max_length=100)
     pagina_origen: Optional[str] = Field(default=None, max_length=500)
+    como_conocio: Optional[Literal["redes", "google", "wallapop", "colegio", "profesor", "otro"]] = None
 
     @field_validator("nombre", "contacto", "mensaje", mode="before")
     @classmethod

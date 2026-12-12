@@ -17,6 +17,7 @@ class CrearServicio(BaseModel):
     zona: Optional[str] = None
     materias: list[str] = Field(default_factory=list)
     niveles: list[str] = Field(default_factory=list)
+    online: bool = False
 
 
 class ActualizarServicio(BaseModel):
@@ -33,6 +34,7 @@ class ActualizarServicio(BaseModel):
     zona: Optional[str] = None
     materias: Optional[list[str]] = None
     niveles: Optional[list[str]] = None
+    online: Optional[bool] = None
 
 
 class ServicioBase(BaseModel):
@@ -50,6 +52,7 @@ class ServicioBase(BaseModel):
     zona: Optional[str] = None
     materias: list[str] = Field(default_factory=list)
     niveles: list[str] = Field(default_factory=list)
+    online: bool = False
 
     @field_validator("materias", "niveles", mode="before")
     @classmethod
