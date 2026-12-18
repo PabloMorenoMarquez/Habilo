@@ -25,6 +25,7 @@ import { MapPin, Calendar, Star, Edit, Mail, Briefcase, UserCheck, Loader, Phone
 import { getMisResenas, getMisServicios, actualizarMe, ApiError, ServicioDetalle, getBloqueados, desbloquearUsuario, UsuarioBloqueado, getSignedUrlAvatar, borrarMiCuenta } from "@/lib/api"
 import { mediaResenas } from "@/lib/resenas"
 import { suscribirseAPush } from "@/lib/push"
+import { isIos } from "@/components/install-prompt"
 import { subirAvatarUsuario } from "@/lib/storage"
 import { captureIfConsented } from "@/lib/analytics"
 
@@ -52,6 +53,7 @@ export default function ProfilePage() {
   const [pushActivado, setPushActivado] = useState(false)
   const [pushDenegado, setPushDenegado] = useState(false)
   const [activandoPush, setActivandoPush] = useState(false)
+  const [pushNoSoportado, setPushNoSoportado] = useState<"ios" | "otro" | null>(null)
 
   const [subiendoAvatar, setSubiendoAvatar] = useState(false)
 
@@ -62,12 +64,15 @@ export default function ProfilePage() {
   const [errorAvatar, setErrorAvatar] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!("serviceWorker" in navigator)) return
-    if (typeof Notification !== "undefined" && Notification.permission === "denied") {
+    // En iOS el push web solo existe con la app instalada: sin instalar faltan Notification y PushManager.
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      setPushNoSoportado(isIos() ? "ios" : "otro")
+      return
+    }
+    if (Notification.permission === "denied") {
       setPushDenegado(true)
     }
     navigator.serviceWorker.ready.then((registration) => {
-      // En iOS el push web solo existe con la app instalada: sin instalar, pushManager es undefined.
       registration.pushManager?.getSubscription().then((sub) => {
         setPushActivado(!!sub)
       })
@@ -78,7 +83,7 @@ export default function ProfilePage() {
     setActivandoPush(true)
     const ok = await suscribirseAPush()
     setPushActivado(ok)
-    if (!ok && Notification.permission === "denied") {
+    if (!ok && "Notification" in window && Notification.permission === "denied") {
       setPushDenegado(true)
     }
     setActivandoPush(false)
@@ -407,10 +412,14 @@ export default function ProfilePage() {
               <div>
                 <p className="text-sm font-medium text-foreground">Notificaciones push</p>
                 <p className="text-xs text-muted-foreground">
-                  Recibe avisos de mensajes y solicitudes en este dispositivo
+                  {pushNoSoportado === "ios"
+                    ? "Para recibir avisos en tu iPhone o iPad, instala antes Habilo: toca Compartir y luego «Añadir a pantalla de inicio». Después, abre Habilo desde ese icono y actívalas aquí."
+                    : pushNoSoportado === "otro"
+                      ? "Este navegador no permite recibir avisos. Prueba con otro navegador."
+                      : "Recibe avisos de mensajes y solicitudes en este dispositivo"}
                 </p>
               </div>
-              {pushActivado ? (
+              {pushNoSoportado ? null : pushActivado ? (
                 <span className="text-xs text-muted-foreground">Activadas</span>
               ) : pushDenegado ? (
                 <span className="text-xs text-destructive">

@@ -9,7 +9,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
-function isIos() {
+export function isIos() {
   return /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase())
 }
 
