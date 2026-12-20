@@ -1,6 +1,6 @@
 import { cache } from "react"
-import type { Paginado, PerfilPublicoCompleto, ServicioBackend } from "@/lib/api"
-import { fetchPublicResponse } from "@/lib/server-api"
+import type { Categoria, Paginado, PerfilPublicoCompleto, ServicioBackend } from "@/lib/api"
+import { fetchPublic, fetchPublicResponse } from "@/lib/server-api"
 import {
   MINIMO_PROFESORES,
   TEMAS,
@@ -11,7 +11,7 @@ import {
 
 const POR_PAGINA = 100
 
-async function cargarAnuncios(): Promise<ServicioBackend[]> {
+const cargarAnuncios = cache(async (): Promise<ServicioBackend[]> => {
   const anuncios: ServicioBackend[] = []
   let hayMas = true
 
@@ -25,6 +25,20 @@ async function cargarAnuncios(): Promise<ServicioBackend[]> {
   }
 
   return anuncios
+})
+
+/** Categorías con algún anuncio publicado. Si la API falla, ninguna. */
+export async function categoriasConAnuncios(): Promise<Categoria[]> {
+  try {
+    const [categorias, anuncios] = await Promise.all([
+      fetchPublic<Categoria[]>("/categorias/"),
+      cargarAnuncios(),
+    ])
+    const usadas = new Set(anuncios.map((anuncio) => anuncio.categoria_id))
+    return (categorias ?? []).filter((categoria) => usadas.has(categoria.id))
+  } catch {
+    return []
+  }
 }
 
 /**

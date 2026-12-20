@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Label } from "@/components/ui/label"
 import { Search, SlidersHorizontal, X, MapPin, Navigation, Loader, Video } from "lucide-react"
-import { buscarServicios, getCategorias, ServicioBackend, Categoria } from "@/lib/api"
+import { buscarServicios, ServicioBackend, Categoria } from "@/lib/api"
 import { geocodeCiudad, getBrowserLocation } from "@/lib/geocode"
 import { usePaginacion } from "@/hooks/use-paginacion"
 import { OnboardingModal } from "@/components/onboarding-modal"
@@ -25,7 +25,8 @@ const LOCATION_KEY = "serviclick_location"
 interface HomeClientProps {
   initialServicios: ServicioBackend[]
   initialHasMore: boolean
-  initialCategorias: Categoria[]
+  /** Solo las que tienen algún anuncio publicado. */
+  categorias: Categoria[]
   initialQuery: string
   initialCiudad: string
 }
@@ -33,7 +34,7 @@ interface HomeClientProps {
 export default function HomeClient({
   initialServicios,
   initialHasMore,
-  initialCategorias,
+  categorias,
   initialQuery,
   initialCiudad,
 }: HomeClientProps) {
@@ -41,7 +42,6 @@ export default function HomeClient({
   const router = useRouter()
 
   const [search, setSearch] = useState(initialQuery)
-  const [categorias, setCategorias] = useState<Categoria[]>(initialCategorias)
   const [activeCategoriaId, setActiveCategoriaId] = useState<string | null>(null)
 
   const [soloOnline, setSoloOnline] = useState(false)
@@ -63,7 +63,7 @@ export default function HomeClient({
   const [errorBusqueda, setErrorBusqueda] = useState<string | null>(null)
 
   const busquedaUsuarioRef = useRef(false)
-  const categoriasRef = useRef(initialCategorias)
+  const categoriasRef = useRef(categorias)
   const primeraBusquedaRef = useRef(false)
   const hidratacionAuthRef = useRef(false)
 
@@ -77,14 +77,6 @@ export default function HomeClient({
     if (isLoading) return
     if (isAuthenticated && role === "profesional") router.replace("/dashboard")
   }, [isAuthenticated, isLoading, role, router])
-
-  // Cargar categorías solo si el servidor no las trajo
-  useEffect(() => {
-    if (initialCategorias.length > 0) return
-    getCategorias()
-      .then(setCategorias)
-      .catch((err) => console.error("No se pudieron cargar las categorías:", err))
-  }, [initialCategorias.length])
 
   // Al entrar: usar solo una ubicación guardada. La geolocalización del navegador
   // se pide únicamente desde el botón "Usar mi ubicación actual".
@@ -368,33 +360,38 @@ export default function HomeClient({
 
       <main className="max-w-7xl mx-auto px-4 py-8 space-y-6">
         <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-none">
-          <button
-            onClick={() => {
-              busquedaUsuarioRef.current = true
-              setActiveCategoriaId(null)
-            }}
-            className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeCategoriaId === null
-              ? "bg-primary text-primary-foreground"
-              : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
-              }`}
-          >
-            Todos
-          </button>
-          {categorias.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => {
-                busquedaUsuarioRef.current = true
-                setActiveCategoriaId(cat.id)
-              }}
-              className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors capitalize ${activeCategoriaId === cat.id
-                ? "bg-primary text-primary-foreground"
-                : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
-                }`}
-            >
-              {formatCategoryName(cat.nombre)}
-            </button>
-          ))}
+          {/* Con una sola categoría estos botones no filtran nada. */}
+          {categorias.length > 1 && (
+            <>
+              <button
+                onClick={() => {
+                  busquedaUsuarioRef.current = true
+                  setActiveCategoriaId(null)
+                }}
+                className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeCategoriaId === null
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                  }`}
+              >
+                Todos
+              </button>
+              {categorias.map((cat) => (
+                <button
+                  key={cat.id}
+                  onClick={() => {
+                    busquedaUsuarioRef.current = true
+                    setActiveCategoriaId(cat.id)
+                  }}
+                  className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors capitalize ${activeCategoriaId === cat.id
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                    }`}
+                >
+                  {formatCategoryName(cat.nombre)}
+                </button>
+              ))}
+            </>
+          )}
 
           <Button
             type="button"

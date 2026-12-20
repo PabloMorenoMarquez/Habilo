@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import HomeClient from "./home-client"
 import { EnlacesTemas } from "@/components/enlaces-temas"
 import { fetchPublic } from "@/lib/server-api"
-import { temasActivos } from "@/lib/temas-datos"
-import type { Categoria, ServicioBackend } from "@/lib/api"
+import { categoriasConAnuncios, temasActivos } from "@/lib/temas-datos"
+import type { ServicioBackend } from "@/lib/api"
 
 export const revalidate = 300
 
@@ -37,7 +37,7 @@ export default async function HomePage({
 
   const [servicios, categorias, temas] = await Promise.all([
     fetchPublic<{ items: ServicioBackend[]; has_more: boolean }>(`/servicio/?${params}`),
-    fetchPublic<Categoria[]>("/categorias/"),
+    categoriasConAnuncios(),
     temasActivos(),
   ])
 
@@ -46,7 +46,7 @@ export default async function HomePage({
       <HomeClient
         initialServicios={servicios?.items ?? []}
         initialHasMore={servicios?.has_more ?? false}
-        initialCategorias={categorias ?? []}
+        categorias={categorias}
         initialQuery={q}
         initialCiudad={ciudad}
       />

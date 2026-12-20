@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test"
+import { formatCategoryName } from "../lib/category"
 
 test("el HTML inicial de /home contiene servicios", async ({ request }) => {
   const api = await request.get("http://localhost:8000/servicio/?limit=1")
@@ -128,4 +129,28 @@ test("/home habla de profesores en Talavera y no repite el título de la portada
   // Las categorías de la API sí incluyen oficios: se miran solo los textos propios de la página.
   expect(html).not.toMatch(/(placeholder|content)="[^"]*(fontaner|electricista)/i)
   expect(html).not.toContain("¿Qué servicio necesitas hoy?")
+})
+
+test("/home no ofrece categorías sin anuncios", async ({ page, request }) => {
+  const anuncios = await (await request.get("http://localhost:8000/servicio/?limit=100")).json()
+  const categorias: { id: string; nombre: string }[] = await (
+    await request.get("http://localhost:8000/categorias/")
+  ).json()
+  const usadas = new Set(anuncios.items.map((s: { categoria_id: string }) => s.categoria_id))
+  const visibles = usadas.size > 1 ? categorias.filter((c) => usadas.has(c.id)) : []
+
+  await page.addInitScript(() => {
+    localStorage.setItem("onboarding_visto_v1_cliente", "1")
+  })
+  await page.goto("/home")
+  await expect(page.getByRole("button", { name: "Online", exact: true })).toBeVisible()
+
+  for (const categoria of categorias) {
+    await expect(
+      page.getByRole("button", { name: formatCategoryName(categoria.nombre), exact: true })
+    ).toHaveCount(visibles.includes(categoria) ? 1 : 0)
+  }
+  await expect(page.getByRole("button", { name: "Todos", exact: true })).toHaveCount(
+    visibles.length > 1 ? 1 : 0
+  )
 })
