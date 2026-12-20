@@ -1,7 +1,8 @@
 ---
 titulo: "Cómo preparar la recuperación de la primera evaluación en enero"
+tituloSeo: "Recuperar la 1.ª evaluación: plan de 3 semanas"
 slug: "preparar-recuperacion-primera-evaluacion"
-descripcion: "Plan para preparar el examen de recuperación de la primera evaluación: qué preguntar al profesor, cómo usar el examen suspendido, calendario de tres semanas y consejos por asignatura."
+descripcion: "Qué preguntar al profesor, cómo aprovechar el examen suspendido y un calendario de tres semanas para llegar preparado a la recuperación de enero."
 fecha: "2026-12-12"
 autor: "Habilo"
 categoria: "Guías"

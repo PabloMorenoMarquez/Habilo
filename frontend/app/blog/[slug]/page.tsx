@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
     return { title: "Guía no encontrada | Habilo", robots: { index: false, follow: false } }
   }
 
-  const title = `${post.titulo} | Habilo`
+  const title = `${post.tituloSeo ?? post.titulo} | Habilo`
   const url = `${SITE_URL}/blog/${post.slug}`
 
   return {

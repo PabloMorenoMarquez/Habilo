@@ -5,10 +5,22 @@ import type { Categoria, ServicioBackend } from "@/lib/api"
 
 export const revalidate = 300
 
+const TITULO = "Busca profesor particular en Talavera y compara precios | Habilo"
+const DESCRIPCION =
+  "Profesores particulares en Talavera de la Reina con el precio a la vista. Busca por materia o nivel y escribe directamente al profesor."
+
 export const metadata: Metadata = {
-  title: "Clases particulares en Talavera de la Reina | Habilo",
-  description: "Encuentra profesores de matemáticas, inglés, lengua y más en Talavera de la Reina.",
+  title: TITULO,
+  description: DESCRIPCION,
   alternates: { canonical: "/home" },
+  openGraph: {
+    title: TITULO,
+    description: DESCRIPCION,
+    url: "/home",
+    siteName: "Habilo",
+    locale: "es_ES",
+    type: "website",
+  },
 }
 
 export default async function HomePage({

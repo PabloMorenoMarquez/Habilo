@@ -10,6 +10,8 @@ export type BlogPublico = "familias" | "profesores"
 export type BlogPost = {
   slug: string
   titulo: string
+  /** Título para Google y redes cuando el titular es demasiado largo. */
+  tituloSeo?: string
   descripcion: string
   fecha: string
   autor: string
@@ -94,9 +96,15 @@ function cargarPosts(): BlogPost[] {
       throw new Error(`Blog: "publico" debe ser "familias" o "profesores" en ${archivo}`)
     }
 
+    const tituloSeo = data.tituloSeo
+    if (tituloSeo !== undefined && (typeof tituloSeo !== "string" || tituloSeo.trim() === "")) {
+      throw new Error(`Blog: "tituloSeo" está vacío o no es un texto en ${archivo}`)
+    }
+
     return {
       slug,
       titulo: data.titulo,
+      tituloSeo,
       descripcion: data.descripcion,
       fecha: data.fecha,
       autor: data.autor,

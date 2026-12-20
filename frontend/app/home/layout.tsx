@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Servicios y profesionales cerca de ti',
-  description: 'Busca fontaneros, electricistas, técnicos, reformas y otros profesionales cerca de ti en España.',
+  title: 'Profesores particulares en Talavera de la Reina | Habilo',
+  description: 'Compara profesores particulares de Talavera de la Reina y escríbeles directamente.',
   alternates: { canonical: '/home' },
   openGraph: {
-    title: 'Servicios y profesionales cerca de ti | Habilo',
-    description: 'Busca y contacta con profesionales de confianza en tu ciudad.',
+    title: 'Profesores particulares en Talavera de la Reina | Habilo',
+    description: 'Compara profesores particulares de Talavera de la Reina y escríbeles directamente.',
     url: '/home',
     type: 'website',
   },

@@ -269,10 +269,10 @@ export default function HomeClient({
       <section className="bg-primary text-primary-foreground py-12 px-4">
         <div className="max-w-3xl mx-auto space-y-6 text-center">
           <h1 className="text-3xl md:text-4xl font-bold text-balance">
-            ¿Qué servicio necesitas hoy?
+            Profesores particulares en Talavera de la Reina
           </h1>
           <p className="text-primary-foreground/75 text-lg">
-            Profesionales cerca de ti, listos para ayudarte
+            Compara precios y escribe directamente al profesor
           </p>
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
@@ -282,7 +282,7 @@ export default function HomeClient({
                 busquedaUsuarioRef.current = true
                 setSearch(e.target.value)
               }}
-              placeholder="Busca un servicio, p. ej. 'fontanería' o 'clases inglés'..."
+              placeholder="Busca una clase: inglés, primaria…"
               className="pl-12 pr-12 h-14 text-base bg-card text-foreground border-border rounded-xl shadow-lg placeholder:text-muted-foreground"
             />
             {search && (

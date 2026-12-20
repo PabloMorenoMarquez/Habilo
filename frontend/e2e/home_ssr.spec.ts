@@ -12,7 +12,7 @@ test("el HTML inicial de /home contiene servicios", async ({ request }) => {
 
 test("la búsqueda por URL llega al cliente", async ({ page }) => {
   await page.goto("/home?q=matemáticas")
-  await expect(page.getByPlaceholder(/busca un servicio/i)).toHaveValue("matemáticas")
+  await expect(page.getByPlaceholder(/busca una clase/i)).toHaveValue("matemáticas")
 })
 
 test("la sesión hidrata los favoritos del catálogo SSR", async ({ page, request }) => {
@@ -110,4 +110,22 @@ test("borrar la ciudad vuelve a buscar sin filtro de ciudad", async ({ page, req
   await expect
     .poll(() => urls.filter((u) => !new URL(u).searchParams.has("ciudad")).length)
     .toBeGreaterThan(sinCiudadAntes)
+})
+
+test("/home habla de profesores en Talavera y no repite el título de la portada", async ({
+  request,
+}) => {
+  const html = await (await request.get("/home")).text()
+  const portada = await (await request.get("/")).text()
+  const titulo = "Busca profesor particular en Talavera y compara precios | Habilo"
+  const extraer = (documento: string) => documento.match(/<title>([^<]*)<\/title>/)?.[1]
+
+  expect(extraer(html)).toBe(titulo)
+  expect(extraer(portada)).toBeTruthy()
+  expect(extraer(portada)).not.toBe(titulo)
+  expect(html).toContain(`<meta property="og:title" content="${titulo}"/>`)
+  expect(html).toMatch(/<h1[^>]*>Profesores particulares en Talavera de la Reina<\/h1>/)
+  // Las categorías de la API sí incluyen oficios: se miran solo los textos propios de la página.
+  expect(html).not.toMatch(/(placeholder|content)="[^"]*(fontaner|electricista)/i)
+  expect(html).not.toContain("¿Qué servicio necesitas hoy?")
 })

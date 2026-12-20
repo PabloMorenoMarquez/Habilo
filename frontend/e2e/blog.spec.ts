@@ -180,3 +180,32 @@ test("un post para familias sigue llevando a los profesores disponibles", async 
     "/home?q=clases%20particulares",
   )
 })
+
+test("el artículo de la recuperación usa un título corto en Google y conserva su titular", async ({
+  request,
+}) => {
+  const html = await (
+    await request.get("/blog/preparar-recuperacion-primera-evaluacion")
+  ).text()
+  const titulo = "Recuperar la 1.ª evaluación: plan de 3 semanas | Habilo"
+
+  expect(html).toContain(`<title>${titulo}</title>`)
+  expect(html).toContain(`<meta property="og:title" content="${titulo}"/>`)
+  expect(html).toMatch(
+    /<h1[^>]*>Cómo preparar la recuperación de la primera evaluación en enero<\/h1>/
+  )
+
+  const descripcion = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? ""
+  expect(descripcion).toContain("calendario de tres semanas")
+  expect(descripcion.length).toBeLessThanOrEqual(155)
+})
+
+test("un artículo sin título propio para Google usa su titular", async ({ request }) => {
+  const html = await (
+    await request.get("/blog/que-hacer-tras-suspender-primera-evaluacion")
+  ).text()
+  const titular = html.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1]
+
+  expect(titular).toBeTruthy()
+  expect(html).toContain(`<title>${titular} | Habilo</title>`)
+})
