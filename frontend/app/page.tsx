@@ -18,6 +18,8 @@ import { fetchPublic } from "@/lib/server-api"
 import { mapServicioParaTarjeta } from "@/lib/service-mapper"
 import type { Paginado, ServicioBackend } from "@/lib/api"
 import { Logo } from "@/components/brand/logo"
+import { EnlacesTemas } from "@/components/enlaces-temas"
+import { temasActivos } from "@/lib/temas-datos"
 
 export const revalidate = 300
 
@@ -82,9 +84,10 @@ export default async function LandingPage({
     redirect(`/login?${query.toString()}`)
   }
 
-  const [resumen, serviciosData] = await Promise.all([
+  const [resumen, serviciosData, temas] = await Promise.all([
     fetchPublic<ResumenPublico>("/servicio/resumen"),
     fetchPublic<Paginado<ServicioBackend>>("/servicio/?limit=6"),
+    temasActivos(),
   ])
 
   const servicios = (serviciosData?.items ?? []).slice(0, 6).map(mapServicioParaTarjeta)
@@ -269,6 +272,14 @@ export default async function LandingPage({
             )}
           </div>
         </section>
+
+        {temas.length > 0 && (
+          <section className="px-4 pb-16">
+            <div className="mx-auto max-w-7xl">
+              <EnlacesTemas temas={temas} />
+            </div>
+          </section>
+        )}
 
         <section id="como-funciona" className="border-y border-border bg-secondary/40 px-4 py-16">
           <div className="mx-auto max-w-5xl">

@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import HomeClient from "./home-client"
+import { EnlacesTemas } from "@/components/enlaces-temas"
 import { fetchPublic } from "@/lib/server-api"
+import { temasActivos } from "@/lib/temas-datos"
 import type { Categoria, ServicioBackend } from "@/lib/api"
 
 export const revalidate = 300
@@ -33,18 +35,28 @@ export default async function HomePage({
   if (q) params.set("texto", q)
   if (ciudad) params.set("ciudad", ciudad)
 
-  const [servicios, categorias] = await Promise.all([
+  const [servicios, categorias, temas] = await Promise.all([
     fetchPublic<{ items: ServicioBackend[]; has_more: boolean }>(`/servicio/?${params}`),
     fetchPublic<Categoria[]>("/categorias/"),
+    temasActivos(),
   ])
 
   return (
-    <HomeClient
-      initialServicios={servicios?.items ?? []}
-      initialHasMore={servicios?.has_more ?? false}
-      initialCategorias={categorias ?? []}
-      initialQuery={q}
-      initialCiudad={ciudad}
-    />
+    <>
+      <HomeClient
+        initialServicios={servicios?.items ?? []}
+        initialHasMore={servicios?.has_more ?? false}
+        initialCategorias={categorias ?? []}
+        initialQuery={q}
+        initialCiudad={ciudad}
+      />
+      {temas.length > 0 && (
+        <div className="border-t border-border px-4 py-10">
+          <div className="mx-auto max-w-7xl">
+            <EnlacesTemas temas={temas} />
+          </div>
+        </div>
+      )}
+    </>
   )
 }

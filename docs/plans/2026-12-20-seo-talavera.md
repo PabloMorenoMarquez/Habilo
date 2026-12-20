@@ -1,6 +1,6 @@
 # Plan: que Habilo salga cuando una familia de Talavera busca profesor (20/12/2026)
 
-Estado: **aprobado el 20/12**. Tareas 1 y 2 hechas; 3, 4 y 5 pendientes. Nivel: Normal. Solo frontend: sin migraciones y sin tocar el backend.
+Estado: **aprobado el 20/12**. Todas las tareas hechas; textos aprobados el 20/12. Revisar resultados el 17/01 y el 14/02. Nivel: Normal. Solo frontend: sin migraciones y sin tocar el backend.
 
 ## Por qué
 

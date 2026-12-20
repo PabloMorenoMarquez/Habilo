@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next'
 import { fetchPublic } from '@/lib/server-api'
 import type { SitemapItem } from '@/lib/api'
 import { getAllPosts } from '@/lib/blog'
+import { RUTA_TEMAS } from '@/lib/temas'
+import { temasActivos } from '@/lib/temas-datos'
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://habilo.es').replace(/\/+$/, '')
 
@@ -18,10 +20,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/da-clases`, changeFrequency: 'monthly', priority: 0.6 },
   ]
 
-  const [servicios, perfiles] = await Promise.all([
+  const [servicios, perfiles, temas] = await Promise.all([
     fetchPublic<SitemapItem[]>('/servicio/sitemap'),
     fetchPublic<SitemapItem[]>('/proveedor/sitemap'),
+    temasActivos(),
   ])
+
+  const urlsTemas: MetadataRoute.Sitemap = temas.map((tema) => ({
+    url: `${SITE_URL}${RUTA_TEMAS}/${tema.slug}`,
+    changeFrequency: 'weekly',
+    priority: 0.9,
+  }))
 
   const urlsServicios: MetadataRoute.Sitemap = (servicios ?? []).map((servicio) => ({
     url: `${SITE_URL}/home/service/${servicio.id}`,
@@ -44,5 +53,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }))
 
-  return [...estaticas, ...urlsServicios, ...urlsPerfiles, ...urlsBlog]
+  return [...estaticas, ...urlsTemas, ...urlsServicios, ...urlsPerfiles, ...urlsBlog]
 }
