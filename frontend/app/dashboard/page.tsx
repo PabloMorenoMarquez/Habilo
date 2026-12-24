@@ -165,7 +165,7 @@ export default function DashboardPage() {
     { label: "Servicios activos", value: misServicios.filter((s) => s.activo).length, icon: <Eye size={20} />, color: "text-primary" },
     { label: "Valoración media", value: valoracionMedia != null ? valoracionMedia.toLocaleString("es-ES", { maximumFractionDigits: 1 }) : "—", icon: <Star size={20} />, color: "text-amber-500" },
     { label: "Mensajes nuevos", value: mensajesNoLeidos != null ? mensajesNoLeidos : "—", icon: <MessageCircle size={20} />, color: "text-accent" },
-    { label: "Ingresos este mes", value: "Próximamente", icon: <TrendingUp size={20} />, color: "text-emerald-500" },
+    { label: "Ingresos este mes", value: "Próximamente", esTexto: true, icon: <TrendingUp size={20} />, color: "text-emerald-500" },
   ]
 
   const MAX_IMAGENES_CREAR = 10
@@ -678,12 +678,12 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {stats.map(({ label, value, icon, color }) => (
+          {stats.map(({ label, value, esTexto, icon, color }) => (
             <Card key={label}>
-              <CardContent className="p-5 flex items-center gap-4">
+              <CardContent className="p-4 sm:p-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
                 <div className={`p-2.5 rounded-xl bg-secondary ${color}`}>{icon}</div>
                 <div>
-                  <p className="text-2xl font-bold text-foreground">{value}</p>
+                  <p className={`${esTexto ? "text-sm sm:text-base" : "text-2xl"} font-bold text-foreground`}>{value}</p>
                   <p className="text-xs text-muted-foreground leading-relaxed">{label}</p>
                 </div>
               </CardContent>
@@ -761,8 +761,8 @@ export default function DashboardPage() {
             ) : (
               <div className="divide-y divide-border">
                 {misServicios.map((service) => (
-                  <div key={service.id} className="flex items-center gap-4 px-6 py-4 hover:bg-secondary/30 transition-colors">
-                    <div className="flex-1 min-w-0">
+                  <div key={service.id} className="flex flex-col gap-2 px-6 py-4 hover:bg-secondary/30 transition-colors sm:flex-row sm:items-center sm:gap-4">
+                    <div className="min-w-0 sm:flex-1">
                       <div className="flex items-center gap-2">
                         <p className="font-medium text-foreground truncate">{service.titulo}</p>
                         <Badge variant={service.activo ? "default" : "secondary"} className="shrink-0 text-xs">
@@ -775,7 +775,7 @@ export default function DashboardPage() {
                         <span className="font-medium text-primary">{service.precio}€/{service.tipo_precio}</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-1 shrink-0 -ml-3 sm:ml-0">
                       <Button
                         variant="ghost"
                         size="sm"
